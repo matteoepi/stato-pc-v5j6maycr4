@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Stato PC</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icona.png">
+<link rel="apple-touch-icon" href="icona.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Stato PC">
+<meta name="theme-color" content="#f4f2ee" id="tcol">
+<script>(function(){var t=localStorage.getItem('tema')||'auto';var s=t==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'scuro':'chiaro'):t;document.documentElement.dataset.tema=s;})()</script>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f4f2ee; --card: #ffffff; --line: #e7e3dc; --track: #eeebe5;
+    --tx: #191919; --tx2: #666666; --tx3: #8d8a85;
+    --accent: #257de0; --accent-soft: #e3effc;
+    --good: #0a8a1f; --good-bg: #e5f5e8; --warn: #a86a00; --warn-bg: #fdf1d8; --bad: #c8302f; --bad-bg: #fbe6e5;
+    --shadow: 0 1px 2px rgba(25,25,25,.05), 0 4px 16px rgba(25,25,25,.04); --card-h: #fbfaf8;
+  }
+  :root[data-tema="scuro"] {
+      color-scheme: dark;
+      --bg: #151515; --card: #1f1f1f; --line: #2e2e2e; --track: #2c2c2c;
+      --tx: #efefef; --tx2: #a3a3a3; --tx3: #7a7a7a;
+      --accent: #338ced; --accent-soft: #1b2b3f;
+      --good: #2fbf4a; --good-bg: #16301c; --warn: #fbb315; --warn-bg: #3a2e12; --bad: #f06a6a; --bad-bg: #3d1c1c;
+      --shadow: none; --card-h: #262626;
+  }
+  * { box-sizing: border-box }
+  html, body { overflow-x: hidden }
+  body { margin: 0; background: var(--bg); color: var(--tx); font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+         padding: max(18px, env(safe-area-inset-top)) 14px 48px; -webkit-font-smoothing: antialiased }
+  main { max-width: 760px; margin: 0 auto }
+  .num { font-variant-numeric: tabular-nums }
+
+  header { display: flex; align-items: baseline; justify-content: space-between; margin: 4px 2px 14px }
+  header h1 { font-size: 26px; letter-spacing: -.02em; margin: 0 }
+  header .agg { color: var(--tx3); font-size: 13px; text-align: right }
+  header button { border: 0; background: none; color: var(--accent); font: inherit; font-size: 13px; padding: 0; cursor: pointer }
+
+  .card { background: var(--card); border-radius: 18px; padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow) }
+  .card > h2 { font-size: 17px; margin: 0; letter-spacing: -.01em }
+  .cap { color: var(--tx2); font-size: 13.5px; margin: 3px 0 12px }
+
+  .hero { display: flex; gap: 14px; align-items: center }
+  .hero .ico { flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-size: 24px; font-weight: 700 }
+  .hero h2 { font-size: 20px; margin: 0 }
+  .hero p { margin: 2px 0 0; color: var(--tx2); font-size: 14px }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px }
+  .chip { font-size: 13px; padding: 5px 10px; border-radius: 999px; display: inline-flex; gap: 6px; align-items: center }
+
+  .s-good { color: var(--good) } .s-warn { color: var(--warn) } .s-bad { color: var(--bad) }
+  .b-good { background: var(--good-bg); color: var(--good) } .b-warn { background: var(--warn-bg); color: var(--warn) } .b-bad { background: var(--bad-bg); color: var(--bad) }
+  .pill { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; white-space: nowrap }
+
+  .chats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
+  @media (max-width: 520px) { .chats { grid-template-columns: 1fr } }
+  .chat { border: 1px solid var(--line); border-radius: 14px; padding: 12px }
+  .chat .top { display: flex; justify-content: space-between; align-items: center; gap: 8px }
+  .chat .nome { font-weight: 650; font-size: 15.5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+  .chat .acc { color: var(--tx3); font-size: 12px; font-weight: 400 }
+  .meter { height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; margin: 12px 0 6px }
+  .meter i { display: block; height: 100%; border-radius: 4px; background: var(--accent) }
+  .meter.warn i { background: var(--warn) }
+  .chat .riga { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--tx2); gap: 8px }
+
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px }
+  @media (max-width: 420px) { .tiles { grid-template-columns: 1fr 1fr } .tiles .t3 { grid-column: span 2 } }
+  .tile { background: var(--bg); border-radius: 14px; padding: 12px }
+  .tile .v { font-size: 26px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1 }
+  .tile .v small { font-size: 14px; font-weight: 500; color: var(--tx2) }
+  .tile .l { font-size: 12.5px; color: var(--tx2); margin-top: 2px }
+  .tile .meter { margin: 10px 0 0; height: 6px }
+
+  .chart { position: relative; margin-top: 14px }
+  .chart .tit { font-size: 13px; color: var(--tx2); margin-bottom: 6px }
+  svg { display: block; width: 100%; overflow: visible }
+  .tip { position: absolute; pointer-events: none; background: var(--tx); color: var(--card); font-size: 12px; padding: 5px 8px; border-radius: 8px;
+         white-space: nowrap; transform: translate(-50%, -115%); opacity: 0; transition: opacity .1s }
+  .bars { display: grid; gap: 10px }
+  .bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; align-items: center }
+  .bar .n { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+  .bar .n span { color: var(--tx3); font-size: 12px }
+  .bar .val { font-size: 13px; color: var(--tx2); text-align: right }
+  .bar .tr { grid-column: 1 / -1; height: 8px; background: var(--track); border-radius: 4px }
+  .bar .tr i { display: block; height: 100%; background: var(--accent); border-radius: 0 4px 4px 0; min-width: 4px }
+
+  .seg { display: inline-flex; background: var(--bg); border-radius: 10px; padding: 3px; margin-bottom: 12px }
+  .seg button { border: 0; background: none; color: var(--tx2); font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 8px; cursor: pointer }
+  .seg button[aria-pressed="true"] { background: var(--card); color: var(--tx); font-weight: 600; box-shadow: var(--shadow) }
+
+  .lista { display: grid }
+  .lista .r { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line) }
+  .lista .r:first-child { border-top: 0; padding-top: 2px }
+  .lista .r .d { color: var(--tx2); font-size: 13px; text-align: right }
+
+  .todo { display: flex; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14.5px }
+  .todo:first-of-type { border-top: 0 }
+  .todo .box { flex: none; width: 18px; height: 18px; border: 2px solid var(--tx3); border-radius: 5px; margin-top: 2px }
+
+  details { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px }
+  summary { cursor: pointer; color: var(--accent); font-size: 13.5px; list-style: none }
+  summary::-webkit-details-marker { display: none }
+  summary::before { content: "›"; display: inline-block; margin-right: 6px; transition: transform .15s }
+  details[open] summary::before { transform: rotate(90deg) }
+  details .spieg { color: var(--tx2); font-size: 13.5px; margin-top: 8px }
+  details .spieg p { margin: 0 0 8px }
+  .riga-ax { display: flex; justify-content: space-between; color: var(--tx3); font-size: 12px; margin-top: 4px }
+  .vuoto { color: var(--tx3); font-size: 13.5px }
+  footer { color: var(--tx3); font-size: 12px; text-align: center; margin-top: 18px }
+  footer .seg { margin: 10px auto 0 }
+  header .azioni { display: flex; gap: 8px; align-items: center }
+  .tbtn { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--card); color: var(--tx); box-shadow: var(--shadow);
+          display: grid; place-items: center; cursor: pointer; font-size: 17px }
+  button { -webkit-tap-highlight-color: transparent }
+  .vai { cursor: pointer; transition: transform .12s, background .12s }
+  .vai:active { transform: scale(.98) }
+  @media (hover: hover) { .tess:hover, .home-chat:hover { background: var(--card-h) } }
+  .chip.vai { border: 0; font: inherit; font-size: 13px }
+  .griglia { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px }
+  @media (min-width: 640px) { .griglia { grid-template-columns: repeat(3, 1fr) } }
+  .tess { all: unset; box-sizing: border-box; display: flex; flex-direction: column; background: var(--card); border-radius: 18px; padding: 14px;
+          box-shadow: var(--shadow); min-height: 116px; position: relative; cursor: pointer }
+  .tess:focus-visible, .home-chat:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+  .tess .l { font-size: 13px; color: var(--tx2); font-weight: 600 }
+  .tess .v { font-size: 28px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; margin-top: auto; padding-top: 10px }
+  .tess .v small { font-size: 14px; font-weight: 500; color: var(--tx2) }
+  .tess .s { font-size: 12.5px; color: var(--tx2); margin-top: 2px }
+  .tess .meter { margin: 8px 0 0; height: 5px }
+  .tess::after, .home-chat h2::after { content: "›"; position: absolute; right: 14px; top: 10px; color: var(--tx3); font-size: 20px; font-weight: 400 }
+  .tess .dot { position: absolute; right: 30px; top: 18px }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none }
+  .dot.good { background: var(--good) } .dot.warn { background: var(--warn) } .dot.bad { background: var(--bad) }
+  .home-chat { all: unset; box-sizing: border-box; display: block; width: 100%; background: var(--card); border-radius: 18px; padding: 14px 16px 6px;
+               margin-bottom: 12px; box-shadow: var(--shadow); cursor: pointer }
+  .home-chat h2 { font-size: 13px; color: var(--tx2); margin: 0 0 4px; position: relative }
+  .home-chat h2::after { top: -6px; right: -2px }
+  .crow { display: grid; grid-template-columns: auto minmax(0, 1fr) 76px 44px; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line) }
+  .crow:first-of-type { border-top: 0 }
+  .crow .n { font-weight: 600; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+  .crow .meter { margin: 0; height: 5px }
+  .crow .k { font-size: 12.5px; color: var(--tx2); text-align: right }
+  .barra-su { display: flex; align-items: center; gap: 6px; margin: 0 0 12px }
+  .indietro { border: 0; background: none; color: var(--accent); font: inherit; font-size: 16px; padding: 6px 4px; cursor: pointer; display: flex; align-items: center; gap: 4px }
+  .vista { animation: entra .18s ease-out }
+  @keyframes entra { from { opacity: 0; transform: translateX(10px) } to { opacity: 1; transform: none } }
+  .vista.home { animation-name: entra-h }
+  @keyframes entra-h { from { opacity: 0 } to { opacity: 1 } }
+  @media (prefers-reduced-motion: reduce) { .vista, .vista.home { animation: none } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Stato PC</h1>
+    <div class="azioni"><div class="agg"><div id="agg">…</div><button id="ric" type="button">Aggiorna</button></div>
+      <button class="tbtn" id="tema" type="button" aria-label="Cambia tema chiaro/scuro"></button></div>
+  </header>
+  <div id="app"></div>
+  <footer>I dati arrivano dal PC ogni 15 minuti, senza usare Claude.
+    <div><div class="seg" role="group" aria-label="Tema" id="segtema">
+      <button type="button" data-tema="auto">Automatico</button><button type="button" data-tema="chiaro">Chiaro</button><button type="button" data-tema="scuro">Scuro</button></div></div></footer>
+</main>
+<script src="dati.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ICO = { good: '✓', warn: '!', bad: '✕' };
+const pill = (lv, t) => `<span class="pill b-${lv}">${ICO[lv]} ${esc(t)}</span>`;
+const mb = x => x >= 1000 ? (x / 1024).toFixed(1).replace('.', ',') + ' GB' : x + ' MB';
+const it = n => String(n).replace('.', ',');
+let D = null, ACC = 0;
+
+function minutiFa(s) {
+  const m = /(\d+)\/(\d+)\/(\d+) (\d+):(\d+)/.exec(s || ''); if (!m) return null;
+  return Math.round((Date.now() - new Date(+m[3], m[2] - 1, +m[1], +m[4], +m[5])) / 60000);
+}
+const quando = m => m == null ? '' : m < 1 ? 'adesso' : m < 60 ? `${m} min fa` : m < 1440 ? `${Math.round(m / 60)} ore fa` : `${Math.round(m / 1440)} giorni fa`;
+
+function problemi(d) {
+  const p = [];
+  const m = minutiFa(d.aggiornato);
+  if (m != null && m > 40) p.push(['bad', 'Il PC non manda dati da ' + quando(m).replace(' fa', '') + ': spento o senza internet']);
+  for (const c of d.chat || []) if (!c.accesa) p.push(['bad', `Chat ${c.nome} spenta`, 'chat']);
+  for (const c of d.chat || []) if (c.cadute_oggi > 2) p.push(['warn', `${c.nome} è caduta ${c.cadute_oggi} volte oggi`, 'cadute']);
+  const pc = d.pc || {};
+  if (pc.ram_libera < 1.5) p.push(['bad', 'RAM quasi finita', 'pc']); else if (pc.ram_libera < 3) p.push(['warn', 'RAM bassa', 'pc']);
+  if (pc.disco_libero < 30) p.push(['warn', 'Disco quasi pieno', 'pc']);
+  const g = d.gestionale || {};
+  if (g.esito_ok === false) p.push(['bad', 'Il gestionale ha dato errore', 'gestionale']);
+  if (g.credito_openrouter != null && g.credito_openrouter < 1) p.push(['warn', `Credito OpenRouter: ${it(g.credito_openrouter.toFixed(2))} $`, 'gestionale']);
+  if (pc.acceso_da_giorni > 7) p.push(['warn', `PC acceso da ${Math.round(pc.acceso_da_giorni)} giorni: un riavvio aiuta`, 'pc']);
+  return p;
+}
+function hero(d) {
+  const p = problemi(d);
+  const lv = p.some(x => x[0] === 'bad') ? 'bad' : p.length ? 'warn' : 'good';
+  const titolo = lv === 'good' ? 'Tutto a posto' : p.length === 1 ? '1 cosa da guardare' : `${p.length} cose da guardare`;
+  const accese = (d.chat || []).filter(c => c.accesa).length;
+  const sotto = `${accese} chat su ${(d.chat || []).length} accese · ${it(d.pc.ram_libera)} GB di RAM libera`;
+  return `<section class="card"><div class="hero"><div class="ico b-${lv}" aria-hidden="true">${ICO[lv]}</div>
+    <div><h2>${titolo}</h2><p>${sotto}</p></div></div>
+    ${p.length ? `<div class="chips">${p.map(x => x[2] ? `<button type="button" class="chip vai b-${x[0]}" data-vai="${x[2]}">${ICO[x[0]]} ${esc(x[1])} ›</button>` : `<span class="chip b-${x[0]}">${ICO[x[0]]} ${esc(x[1])}</span>`).join('')}</div>` : ''}</section>`;
+}
+
+function chat(d) {
+  const S = d.soglia_compattazione_mila || 200;
+  const cards = (d.chat || []).map(c => {
+    const st = !c.accesa ? pill('bad', 'Spenta') : c.cadute_oggi > 2 ? pill('warn', 'Instabile') : pill('good', 'Accesa');
+    const g = c.grandezza_mila;
+    const fr = g == null ? 0 : Math.min(1, g / S);
+    const mem = g == null ? 'Chat nuova, ancora vuota' : fr >= .9 ? `${g}k su ${S}k · tra poco si riassume` : `${g}k su ${S}k`;
+    const sotto = [c.ultima_attivita ? 'ultimo messaggio ' + esc(c.ultima_attivita) : '', c.ram_mb ? mb(c.ram_mb) + ' di RAM' : ''].filter(Boolean).join(' · ');
+    return `<div class="chat"><div class="top"><div class="nome">${esc(c.nome)}${c.account === 'secondario' ? ' <span class="acc">· account 2</span>' : ''}</div>${st}</div>
+      <div class="meter${fr >= .9 ? ' warn' : ''}" role="img" aria-label="Lunghezza della chat: ${mem}"><i style="width:${Math.max(fr * 100, g ? 2 : 0)}%"></i></div>
+      <div class="riga"><span>${mem}</span></div>
+      <div class="riga" style="margin-top:2px"><span>${sotto}</span>${c.cadute_oggi ? `<span>${c.cadute_oggi} cadute oggi</span>` : ''}</div></div>`;
+  }).join('');
+  const app = d.altre_claude && d.altre_claude.app_mb ? `<p class="cap" style="margin:12px 0 0">Anche l'app Claude è aperta sul PC e usa ${mb(d.altre_claude.app_mb)} di RAM.</p>` : '';
+  return `<section class="card"><h2>Le tue chat</h2><p class="cap">Una chat fissa per progetto, raggiungibile dal telefono.</p>
+    <div class="chats">${cards}</div>${app}
+    <details><summary>Cosa vuol dire la barra</summary><div class="spieg">
+      <p>La barra è la <b>lunghezza della chat</b>. A ogni messaggio Claude rilegge tutta la conversazione, quindi più è lunga più consuma il limite dell'account.</p>
+      <p>A <b>${S} mila token</b> la chat si riassume da sola e riparte leggera, senza perdere il filo e senza che tu faccia niente.</p>
+      <p>Se una chat cade, il PC la riapre da solo entro 5 minuti: è sempre la stessa, con la stessa memoria.</p></div></details></section>`;
+}
+
+function sparkline(pts) {
+  if (!pts || pts.length < 2) return `<div class="vuoto">L'andamento compare dopo qualche ora di dati.</div>`;
+  const W = 600, H = 90, max = Math.max(...pts.map(p => p.ram), 1) * 1.1;
+  const x = i => (i / (pts.length - 1)) * W, y = v => H - (v / max) * H;
+  const line = pts.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.ram).toFixed(1)}`).join('');
+  const area = line + `L${W},${H}L0,${H}Z`;
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:90px" id="spark" role="img" aria-label="RAM libera nelle ultime ore">
+    <line x1="0" x2="${W}" y1="${H}" y2="${H}" stroke="var(--line)" stroke-width="1"/>
+    <path d="${area}" fill="var(--accent-soft)"/><path d="${line}" fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke"/>
+    <line id="sx" x1="0" x2="0" y1="0" y2="${H}" stroke="var(--tx3)" stroke-width="1" vector-effect="non-scaling-stroke" opacity="0"/>
+    </svg><div class="tip" id="stip"></div><div class="riga-ax"><span>${pts[0].t.slice(11)}</span><span>adesso · ${it(pts[pts.length - 1].ram)} GB</span></div>`;
+}
+function pc(d) {
+  const p = d.pc || {};
+  const ramUsata = (p.ram_totale - p.ram_libera) / p.ram_totale, disUsato = (p.disco_totale - p.disco_libero) / p.disco_totale;
+  const lvR = p.ram_libera < 1.5 ? 'bad' : p.ram_libera < 3 ? 'warn' : 'good';
+  const prog = (p.programmi || []);
+  const maxP = Math.max(...prog.map(x => x.mb), 1);
+  return `<section class="card"><h2>Il computer</h2><p class="cap">${lvR === 'good' ? 'Ha memoria a sufficienza.' : lvR === 'warn' ? 'La memoria comincia a scarseggiare: chiudi qualche programma.' : 'Memoria quasi finita: chiudi qualche programma.'}</p>
+    <div class="tiles">
+      <div class="tile"><div class="v num s-${lvR === 'good' ? '' : lvR}">${it(p.ram_libera)}<small> GB</small></div><div class="l">RAM libera su ${it(p.ram_totale)}</div><div class="meter${lvR !== 'good' ? ' warn' : ''}"><i style="width:${ramUsata * 100}%"></i></div></div>
+      <div class="tile"><div class="v num">${Math.round(p.disco_libero)}<small> GB</small></div><div class="l">disco libero su ${Math.round(p.disco_totale)}</div><div class="meter"><i style="width:${disUsato * 100}%"></i></div></div>
+      <div class="tile t3"><div class="v num">${p.acceso_da_giorni < 1 ? Math.round(p.acceso_da_giorni * 24) + '<small> ore</small>' : it(p.acceso_da_giorni) + '<small> giorni</small>'}</div><div class="l">acceso dall'ultimo riavvio</div></div>
+    </div>
+    <div class="chart"><div class="tit">RAM libera, ultime 24 ore</div>${sparkline(d.storia_ram)}</div>
+    <details open><summary>Chi sta usando la RAM</summary><div class="bars" style="margin-top:10px">
+      ${prog.map(x => `<div class="bar"><div class="n">${esc(x.nome)}</div><div class="val num">${mb(x.mb)}</div><div class="tr"><i style="width:${x.mb / maxP * 100}%"></i></div></div>`).join('')}
+    </div><div class="spieg" style="margin-top:10px"><p>«svchost» e «Memory Compression» sono di Windows: è normale. Chrome cresce con le schede aperte.</p></div></details></section>`;
+}
+
+function consumi(d) {
+  const c = d.consumi || []; if (!c.length) return '';
+  const a = c[Math.min(ACC, c.length - 1)];
+  const max = Math.max(...a.top.map(t => t.milioni), 1);
+  const nomeBello = s => s.replace(/^Altri-progetti-/, '').replace(/-/g, ' ');
+  const etich = s => { const x = s.replace(/ \(.*/, ''); return x[0].toUpperCase() + x.slice(1); };
+  return `<section class="card"><h2>Consumi della settimana</h2><p class="cap">Quali chat hanno consumato di più il limite di Claude.</p>
+    ${c.length > 1 ? `<div class="seg" role="group">${c.map((x, i) => `<button type="button" data-acc="${i}" aria-pressed="${i === ACC}">${esc(etich(x.account))}</button>`).join('')}</div>` : ''}
+    <div class="bars">${a.top.map(t => `<div class="bar" title="${esc(nomeBello(t.progetto))}: ${t.milioni} milioni di token riletti in ${t.messaggi} messaggi, ultimo il ${esc(t.giorno)}">
+      <div class="n">${esc(nomeBello(t.progetto))} <span>· ${t.messaggi} messaggi</span></div><div class="val num">${t.milioni} mln</div>
+      <div class="tr"><i style="width:${t.milioni / max * 100}%"></i></div></div>`).join('')}</div>
+    <p class="cap" style="margin:12px 0 0">In tutto ${a.milioni} milioni di token in ${a.chat} chat.</p>
+    <details><summary>Come leggere questi numeri</summary><div class="spieg">
+      <p>Sono i <b>token riletti</b>: a ogni messaggio Claude rilegge tutta la chat. Una chat lunga, con tanti messaggi, pesa molto più di una corta.</p>
+      <p>Dal 15/12 le chat si riassumono da sole a 200 mila token, quindi questi numeri dovrebbero scendere.</p></div></details></section>`;
+}
+
+function gestionale(d) {
+  const g = d.gestionale || {}; if (!g.ultimo_battito) return '';
+  const cr = g.credito_openrouter;
+  const lvC = cr == null ? null : cr < 1 ? 'bad' : cr < 3 ? 'warn' : 'good';
+  return `<section class="card"><h2>Gestionale NoteGuide</h2><p class="cap">Gira ancora su questo PC e controlla tutto ogni 10 minuti.</p>
+    <div class="lista">
+      <div class="r"><span>Ultimo controllo</span><span class="d">${esc(g.ultimo_battito)} &nbsp;${g.esito_ok ? pill('good', 'ok') : pill('bad', 'errore')}</span></div>
+      ${cr != null ? `<div class="r"><span>Credito OpenRouter</span><span class="d"><b class="num s-${lvC}">${it(cr.toFixed(2))} $</b> su 10</span></div>` : ''}
+    </div></section>`;
+}
+function daFare(d) {
+  const t = d.da_fare || []; if (!t.length) return '';
+  return `<section class="card"><h2>Da fare tu</h2><p class="cap">Cose che Claude non può fare al posto tuo.</p>
+    ${t.map(x => `<div class="todo"><span class="box" aria-hidden="true"></span><span>${esc(x)}</span></div>`).join('')}</section>`;
+}
+function cadute(d) {
+  const g = d.cadute_giorni || [], tot = g.reduce((s, x) => s + x.n, 0), max = Math.max(...g.map(x => x.n), 1);
+  const W = 600, H = 60, bw = W / Math.max(g.length, 1);
+  const bars = g.map((x, i) => {
+    const h = x.n ? Math.max(4, x.n / max * H) : 0;
+    return `<g><title>${x.g}: ${x.n} cadute</title><rect x="${i * bw}" y="0" width="${bw}" height="${H + 18}" fill="transparent"/>
+      ${x.n ? `<rect x="${i * bw + bw * .25}" y="${H - h}" width="${bw * .5}" height="${h}" rx="4" fill="var(--warn)"/><text x="${i * bw + bw / 2}" y="${H - h - 5}" font-size="12" text-anchor="middle" fill="var(--tx2)">${x.n}</text>` : `<rect x="${i * bw + bw * .25}" y="${H - 2}" width="${bw * .5}" height="2" rx="1" fill="var(--line)"/>`}
+      <text x="${i * bw + bw / 2}" y="${H + 15}" font-size="12" text-anchor="middle" fill="var(--tx3)">${x.g}</text></g>`;
+  }).join('');
+  return `<section class="card"><h2>Cadute delle chat</h2><p class="cap">${tot ? `${tot} negli ultimi 7 giorni. Ogni volta la chat si è riaperta da sola.` : 'Nessuna negli ultimi 7 giorni.'}</p>
+    ${tot ? `<svg viewBox="0 0 ${W} ${H + 18}" role="img" aria-label="Cadute per giorno">${bars}</svg>` : ""}
+    ${(d.cadute_recenti || []).length ? `<details open><summary>Le ultime</summary><div class="lista" style="margin-top:8px">${d.cadute_recenti.slice().reverse().map(x => {
+      const m = /^(\S+) (\S+) (.+?) \((\w+)\) si è chiuso: codice (-?\d+), era acceso da (\d+) min/.exec(x);
+      return m ? `<div class="r"><span>${esc(m[3])}</span><span class="d">${esc(m[1].slice(0, 5))} alle ${esc(m[2])} · era accesa da ${m[6] > 90 ? Math.round(m[6] / 60) + ' ore' : m[6] + ' min'}</span></div>` : `<div class="r"><span class="d">${esc(x)}</span></div>`;
+    }).join('')}</div></details>` : ''}</section>`;
+}
+function pulizia(d) {
+  const p = d.pulizia; if (!p) return '';
+  const gb = /([\d,]+) GB/.exec(p.liberati || '');
+  return `<section class="card"><h2>Pulizia automatica</h2><p class="cap">Ogni domenica alle 5 il PC si ripulisce da solo.</p>
+    <div class="lista"><div class="r"><span>Ultima volta</span><span class="d">${esc(p.quando.replace(/, \d\d:\d\d$/, ''))}</span></div>
+    ${gb ? `<div class="r"><span>Spazio liberato</span><span class="d"><b class="num">${gb[1]} GB</b></span></div>` : ''}</div>
+    <details><summary>Cosa cancella</summary><div class="spieg"><p>${esc(p.liberati)}</p><p>Non tocca mai i tuoi file, le chat o i progetti.</p></div></details></section>`;
+}
+
+function tess(id, l, v, s, lv, extra) {
+  return `<button type="button" class="tess vai" data-vai="${id}">${lv && lv !== 'good' ? `<span class="dot ${lv}" aria-hidden="true"></span>` : ''}
+    <span class="l">${l}</span><span class="v num">${v}</span><span class="s">${s}</span>${extra || ''}</button>`;
+}
+function home(d) {
+  const S = d.soglia_compattazione_mila || 200;
+  const righe = (d.chat || []).map(c => {
+    const lv = !c.accesa ? 'bad' : c.cadute_oggi > 2 ? 'warn' : 'good', g = c.grandezza_mila, fr = g == null ? 0 : Math.min(1, g / S);
+    return `<div class="crow"><span class="dot ${lv}" aria-label="${lv === 'good' ? 'accesa' : lv === 'bad' ? 'spenta' : 'instabile'}"></span><span class="n">${esc(c.nome)}</span>
+      <div class="meter${fr >= .9 ? ' warn' : ''}"><i style="width:${Math.max(fr * 100, g ? 3 : 0)}%"></i></div><span class="k num">${g == null ? 'vuota' : g + 'k'}</span></div>`;
+  }).join('');
+  const p = d.pc || {}, lvR = p.ram_libera < 1.5 ? 'bad' : p.ram_libera < 3 ? 'warn' : 'good';
+  const t = [];
+  t.push(tess('pc', 'RAM libera', `${it(p.ram_libera)}<small> GB</small>`, `su ${it(p.ram_totale)} GB`, lvR,
+    `<div class="meter${lvR !== 'good' ? ' warn' : ''}"><i style="width:${(p.ram_totale - p.ram_libera) / p.ram_totale * 100}%"></i></div>`));
+  t.push(tess('pc', 'Disco libero', `${Math.round(p.disco_libero)}<small> GB</small>`, `su ${Math.round(p.disco_totale)} GB`, p.disco_libero < 30 ? 'warn' : 'good',
+    `<div class="meter"><i style="width:${(p.disco_totale - p.disco_libero) / p.disco_totale * 100}%"></i></div>`));
+  const c = d.consumi || [];
+  if (c.length) t.push(tess('consumi', 'Consumi', `${it(c[0].milioni)}<small> mln</small>`, 'token in 7 giorni', 'good'));
+  const g = d.gestionale || {};
+  if (g.ultimo_battito) { const cr = g.credito_openrouter, lvG = g.esito_ok === false ? 'bad' : cr != null && cr < 1 ? 'bad' : cr != null && cr < 3 ? 'warn' : 'good';
+    t.push(tess('gestionale', 'Gestionale', cr != null ? `${it(cr.toFixed(2))}<small> $</small>` : (g.esito_ok ? 'OK' : 'Errore'), cr != null ? 'credito OpenRouter' : 'ultimo controllo ' + esc(g.ultimo_battito), lvG)); }
+  const f = d.da_fare || [];
+  if (f.length) t.push(tess('dafare', 'Da fare tu', f.length, f.length === 1 ? 'cosa in sospeso' : 'cose in sospeso', 'warn'));
+  const tot = (d.cadute_giorni || []).reduce((s, x) => s + x.n, 0);
+  t.push(tess('cadute', 'Cadute', tot, 'chat cadute in 7 giorni', tot > 10 ? 'warn' : 'good'));
+  const pu = d.pulizia; if (pu) { const gb = /([\d,]+) GB/.exec(pu.liberati || '');
+    t.push(tess('pulizia', 'Pulizia', gb ? `${gb[1]}<small> GB</small>` : '✓', 'ultima ' + esc(pu.quando.replace(/, \d\d:\d\d$/, '')), 'good')); }
+  return hero(d) + `<button type="button" class="home-chat vai" data-vai="chat"><h2>Le tue chat</h2>${righe}</button><div class="griglia">${t.join('')}</div>`;
+}
+const VISTE = { chat: [chat], pc: [pc], consumi: [consumi], gestionale: [gestionale], dafare: [daFare], cadute: [cadute], pulizia: [pulizia] };
+function disegna() {
+  const d = D, m = minutiFa(d.aggiornato);
+  $('#agg').textContent = 'aggiornato ' + quando(m);
+  const v = location.hash.slice(1), fz = VISTE[v];
+  const corpo = (fz || [home]).map(f => { try { return f(d) } catch (e) { console.error(e); return '' } }).join('');
+  $('#app').innerHTML = `<div class="vista${fz ? '' : ' home'}">${fz ? `<div class="barra-su"><button type="button" class="indietro" id="indietro">‹ Home</button></div>` : ''}${corpo}</div>`;
+  document.querySelectorAll('[data-vai]').forEach(b => b.onclick = () => { location.hash = b.dataset.vai; });
+  const ind = $('#indietro'); if (ind) ind.onclick = () => { if (history.state && history.state.daHome) history.back(); else location.hash = ''; };
+  document.querySelectorAll('[data-acc]').forEach(b => b.onclick = () => { ACC = +b.dataset.acc; disegna(); });
+  const sp = $('#spark'); if (sp) {
+    const pts = d.storia_ram || [], tip = $('#stip'), sx = $('#sx');
+    const mostra = e => {
+      const r = sp.getBoundingClientRect(), cx = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+      const i = Math.max(0, Math.min(pts.length - 1, Math.round(cx / r.width * (pts.length - 1))));
+      const X = i / (pts.length - 1) * 600; sx.setAttribute('x1', X); sx.setAttribute('x2', X); sx.setAttribute('opacity', 1);
+      tip.textContent = `${pts[i].t.slice(11)} · ${it(pts[i].ram)} GB liberi`; tip.style.left = (i / (pts.length - 1) * r.width) + 'px'; tip.style.top = '24px'; tip.style.opacity = 1;
+    };
+    const nascondi = () => { tip.style.opacity = 0; sx.setAttribute('opacity', 0); };
+    sp.addEventListener('pointermove', mostra); sp.addEventListener('touchstart', mostra, { passive: true }); sp.addEventListener('pointerleave', nascondi);
+  }
+}
+async function carica() {
+  try { D = await (await fetch('dati.json?t=' + Date.now(), { cache: 'no-store' })).json(); }
+  catch (e) { D = window.DATI; }
+  if (!D) { $('#app').innerHTML = '<section class="card">Non riesco a leggere i dati.</section>'; return; }
+  disegna();
+}
+$('#ric').onclick = carica;
+let ultimaVista = location.hash;
+window.addEventListener('hashchange', () => { if (location.hash && !ultimaVista) history.replaceState({ daHome: true }, ''); ultimaVista = location.hash; if (D) { disegna(); window.scrollTo(0, 0); } });
+function tema(t) {
+  if (t) localStorage.setItem('tema', t); else t = localStorage.getItem('tema') || 'auto';
+  const s = t === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'scuro' : 'chiaro') : t;
+  document.documentElement.dataset.tema = s;
+  $('#tcol').content = s === 'scuro' ? '#151515' : '#f4f2ee';
+  $('#tema').textContent = s === 'scuro' ? '☀' : '☾';
+  $('#tema').setAttribute('aria-label', s === 'scuro' ? 'Passa al tema chiaro' : 'Passa al tema scuro');
+  document.querySelectorAll('#segtema button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tema === t));
+}
+$('#tema').onclick = () => tema(document.documentElement.dataset.tema === 'scuro' ? 'chiaro' : 'scuro');
+document.querySelectorAll('#segtema button').forEach(b => b.onclick = () => tema(b.dataset.tema));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => tema());
+tema();
+carica();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) carica(); });
+setInterval(carica, 5 * 60 * 1000);
+</script>
+</body>
+</html>
