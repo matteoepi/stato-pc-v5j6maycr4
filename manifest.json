@@ -1,0 +1,9 @@
+{
+  "name": "Stato PC",
+  "short_name": "Stato PC",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#12161c",
+  "theme_color": "#1f2a37",
+  "icons": [{ "src": "icona.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }]
+}
